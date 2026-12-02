@@ -9,4 +9,13 @@ components:
       memoryLimit: 6Gi
       cpuRequest: 250m
       cpuLimit: 2000m
+      env:
+        - name: CLAUDE_CODE_USE_VERTEX
+          value: "1"
+        - name: ANTHROPIC_VERTEX_PROJECT_ID
+          value: "itpc-gcp-global-revenue-claude"
+        - name: CLOUD_ML_REGION
+          value: "global"
+        - name: GOOGLE_APPLICATION_CREDENTIALS
+          value: "/etc/gcp/application_default_credentials.json"
     name: ansible
