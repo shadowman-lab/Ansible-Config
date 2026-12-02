@@ -19,14 +19,3 @@ components:
         - name: GOOGLE_APPLICATION_CREDENTIALS
           value: "/etc/gcp/application_defaults_credentials.json"
     name: ansible
-commands:
-  - id: seed-claude-settings
-    exec:
-      component: ansible
-      commandLine: |
-        mkdir -p /home/user/.claude
-        [ -f /home/user/.claude/settings.json ] || cp /etc/claude-seed/settings.json /home/user/.claude/settings.json
-        [ -f /home/user/.claude.json ] || cp /etc/claude-seed/claude.json /home/user/.claude.json
-events:
-  postStart:
-    - seed-claude-settings
