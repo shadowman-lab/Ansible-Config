@@ -17,5 +17,5 @@ components:
         - name: CLOUD_ML_REGION
           value: "global"
         - name: GOOGLE_APPLICATION_CREDENTIALS
-          value: "/etc/gcp/application_default_credentials.json"
+          value: "/etc/gcp/application_defaults_credentials.json"
     name: ansible
