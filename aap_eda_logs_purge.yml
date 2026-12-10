@@ -1,0 +1,6 @@
+---
+- name: Global Purge EDA Logs
+  hosts: localhost
+
+  roles:
+    - shadowman_aap_eda_log_purge

@@ -1,0 +1,6 @@
+---
+aap_hostname: "{{ lookup('ansible.builtin.env', 'AAP_HOSTNAME') }}"
+aap_validate_certs: "{{ lookup('ansible.builtin.env', 'AAP_VALIDATE_CERTS') }}"
+retention_duration: "P60D"
+aap_username: "{{ lookup('ansible.builtin.env', 'AAP_USERNAME') }}"
+aap_password: "{{ lookup('ansible.builtin.env', 'AAP_PASSWORD') }}"
