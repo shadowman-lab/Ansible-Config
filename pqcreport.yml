@@ -1,0 +1,19 @@
+---
+- name: PQC discovery with reports
+  hosts: all
+
+  roles:
+    - role: pqc.ansible.crypto_posture_snapshot
+      when: ansible_os_family == "RedHat"
+      vars:
+        pqc_write_html_report: true
+
+    - role: pqc.ansible.crypto_posture_snapshot_windows
+      when: ansible_os_family == "Windows"
+
+- name: Render fleet-wide PQC posture report
+  hosts: all
+  run_once: true
+
+  roles:
+    - shadowman_pqc_report

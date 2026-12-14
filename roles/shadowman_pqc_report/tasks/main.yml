@@ -1,0 +1,34 @@
+---
+- name: Determine which scanned hosts in the play are RHEL or Windows
+  ansible.builtin.set_fact:
+    shadowman_pqc_report_rhel_reports: >-
+      {{ ansible_play_hosts_all | map('extract', hostvars)
+         | selectattr('ansible_os_family', 'eq', 'RedHat')
+         | map(attribute='pqc_crypto_report') | list }}
+    shadowman_pqc_report_windows_reports: >-
+      {{ ansible_play_hosts_all | map('extract', hostvars)
+         | selectattr('ansible_os_family', 'eq', 'Windows')
+         | map(attribute='pqc_crypto_report') | list }}
+  run_once: true
+
+- name: Build aggregate RHEL report
+  ansible.builtin.template:
+    src: "{{ shadowman_pqc_report_rhel_template_src }}"
+    dest: "{{ shadowman_pqc_report_rhel_dest }}"
+    mode: "{{ shadowman_pqc_report_mode }}"
+  delegate_to: "{{ shadowman_pqc_report_dest_host }}"
+  run_once: true
+  when: shadowman_pqc_report_rhel_reports | length > 0
+  vars:
+    _pqc_all_reports: "{{ shadowman_pqc_report_rhel_reports }}"
+
+- name: Build aggregate Windows report
+  ansible.builtin.template:
+    src: report_aggregate_windows.html.j2
+    dest: "{{ shadowman_pqc_report_windows_dest }}"
+    mode: "{{ shadowman_pqc_report_mode }}"
+  delegate_to: "{{ shadowman_pqc_report_dest_host }}"
+  run_once: true
+  when: shadowman_pqc_report_windows_reports | length > 0
+  vars:
+    _pqc_all_reports: "{{ shadowman_pqc_report_windows_reports }}"

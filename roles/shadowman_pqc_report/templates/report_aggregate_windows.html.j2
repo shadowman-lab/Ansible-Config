@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PQC Fleet Cryptographic Posture — Windows</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        @page { size: A4 landscape; margin: 16mm; }
+        :root {
+            --rh-red: #ee0000; --rh-black: #151515; --rh-white: #ffffff;
+            --rh-gray-100: #f5f5f5; --rh-gray-200: #e0e0e0; --rh-gray-300: #d2d2d2;
+            --rh-gray-500: #6a6e73; --rh-gray-600: #4f5255;
+            --rh-green-100: #e9f5e6; --rh-green-500: #3e8635; --rh-green-700: #1e4f18;
+            --rh-orange-100: #fef6e0; --rh-orange-500: #f0ab00; --rh-orange-700: #795600;
+            --rh-danger-100: #fce8e6; --rh-danger-500: #c9190b; --rh-danger-700: #7d1007;
+            --rh-blue-500: #06c;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Red Hat Text', sans-serif; background: var(--rh-gray-100); color: var(--rh-black); line-height: 1.6; font-size: 14px; }
+        h1, h2, h3 { font-family: 'Red Hat Display', sans-serif; }
+        .mono { font-family: 'Red Hat Mono', monospace; font-size: 0.82rem; }
+        .topbar { background: var(--rh-black); padding: 12px 0; border-bottom: 3px solid var(--rh-red); }
+        .topbar .inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; gap: 16px; }
+        .topbar .rh-text { color: var(--rh-white); font-family: 'Red Hat Display', sans-serif; font-weight: 700; font-size: 0.9rem; }
+        .topbar .divider { width: 1px; height: 24px; background: #4f5255; }
+        .topbar .wordmark { color: #d2d2d2; font-size: 0.82rem; font-family: 'Red Hat Display', sans-serif; font-weight: 500; }
+        .hero { background: linear-gradient(135deg, var(--rh-black) 0%, #2b2b2b 100%); color: var(--rh-white); padding: 40px 0 36px; }
+        .hero .inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .hero h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+        .hero .subtitle { color: var(--rh-gray-300); font-size: 0.9rem; }
+        .hero .scan-meta { text-align: right; color: var(--rh-gray-300); font-size: 0.82rem; }
+        .hero .scan-meta .count { font-family: 'Red Hat Display', sans-serif; font-size: 2.2rem; font-weight: 900; color: var(--rh-white); line-height: 1; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 28px 32px; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .card { background: var(--rh-white); border-radius: 6px; padding: 20px 18px; border-top: 3px solid var(--rh-gray-300); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .card.safe { border-top-color: var(--rh-green-500); } .card.warn { border-top-color: var(--rh-orange-500); }
+        .card.danger { border-top-color: var(--rh-danger-500); } .card.brand { border-top-color: var(--rh-red); }
+        .card .num { font-family: 'Red Hat Display', sans-serif; font-size: 1.8rem; font-weight: 900; line-height: 1.1; }
+        .card .num.safe { color: var(--rh-green-500); } .card .num.warn { color: var(--rh-orange-500); } .card .num.danger { color: var(--rh-danger-500); }
+        .card .lbl { font-size: 0.68rem; color: var(--rh-gray-500); text-transform: uppercase; letter-spacing: 0.6px; margin-top: 4px; }
+        section { margin-bottom: 32px; page-break-inside: avoid; }
+        section h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--rh-red); }
+        table { width: 100%; border-collapse: collapse; background: var(--rh-white); border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-size: 0.82rem; }
+        th { background: var(--rh-black); color: var(--rh-white); padding: 10px 14px; text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px; }
+        td { padding: 10px 14px; border-bottom: 1px solid var(--rh-gray-200); }
+        tr:last-child td { border-bottom: none; } tbody tr:hover { background: var(--rh-gray-100); }
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 2px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
+        .badge.safe { background: var(--rh-green-500); color: var(--rh-white); }
+        .badge.vulnerable { background: var(--rh-danger-500); color: var(--rh-white); }
+        .badge.hybrid { background: var(--rh-orange-500); color: var(--rh-black); }
+        .badge.info { background: var(--rh-blue-500); color: var(--rh-white); }
+        .badge.unknown { background: var(--rh-gray-500); color: var(--rh-white); }
+        .tag { display: inline-block; padding: 3px 10px; border-radius: 2px; font-family: 'Red Hat Mono', monospace; font-size: 0.72rem; font-weight: 500; }
+        .tag.safe { background: var(--rh-green-100); color: var(--rh-green-700); }
+        .tag.vulnerable { background: var(--rh-danger-100); color: var(--rh-danger-700); }
+        .tag.hybrid { background: var(--rh-orange-100); color: var(--rh-orange-700); }
+        .tag-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+        .ai-box { background: var(--rh-white); border-radius: 6px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 4px solid var(--rh-red); white-space: pre-wrap; font-size: 0.88rem; }
+        .ai-box .ai-disclaimer { display: block; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rh-gray-200); color: var(--rh-gray-500); font-size: 0.72rem; font-style: italic; white-space: normal; }
+        .host-detail { margin-bottom: 28px; page-break-inside: avoid; }
+        .host-detail h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; border-left: 4px solid var(--rh-red); padding-left: 12px; }
+        .host-sub { margin: 0 0 14px 16px; }
+        .host-sub h4 { font-size: 0.78rem; color: var(--rh-gray-600); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+        .empty { background: var(--rh-white); padding: 16px; text-align: center; color: var(--rh-gray-500); border-radius: 6px; font-style: italic; font-size: 0.82rem; }
+        footer { text-align: center; color: var(--rh-gray-500); font-size: 0.72rem; padding: 20px 0; border-top: 1px solid var(--rh-gray-300); margin-top: 20px; }
+        footer .rh { color: var(--rh-red); font-weight: 700; }
+        @media print { body { background: var(--rh-white); } .card, table { box-shadow: none; } }
+    </style>
+</head>
+<body>
+    <div class="topbar"><div class="inner"><span class="rh-text">Red Hat</span><div class="divider"></div><span class="wordmark">Ansible Automation Platform</span></div></div>
+
+    <div class="hero"><div class="inner">
+        <div><h1>PQC Fleet Cryptographic Posture — Windows</h1><div class="subtitle">Aggregate report across all scanned hosts</div></div>
+        <div class="scan-meta"><div class="count">{{ _pqc_all_reports | length }}</div><div>hosts scanned</div><div style="margin-top:4px;">{{ ansible_date_time.iso8601 }}</div></div>
+    </div></div>
+
+    <div class="container">
+        {# ── Aggregate metrics ── #}
+        {% set _pqc_cff_by_host = _pqc_cff_by_host | default({}) %}
+        {% set _pqc_cbom_by_host = _pqc_cbom_by_host | default({}) %}
+        {% set ns = namespace(pqc_ready=0, not_ready=0, total_certs=0, vuln_certs=0, openssh_hosts=0, openssh_not_pqc=0, cff_hosts=0, cff_score_sum=0, cbom_components=0, cbom_pqc_tagged=0) %}
+        {% for r in _pqc_all_reports %}
+        {%   set tls_groups = r.windows_tls_groups | default([]) %}
+        {%   set has_mlkem = tls_groups | select('regex', '(?i)mlkem') | list | length > 0 %}
+        {%   if has_mlkem %}{% set ns.pqc_ready = ns.pqc_ready + 1 %}{% else %}{% set ns.not_ready = ns.not_ready + 1 %}{% endif %}
+        {%   set ns.total_certs = ns.total_certs + (r.windows_certificates | default([]) | length) %}
+        {%   set ns.vuln_certs = ns.vuln_certs + (r.windows_certificates | default([]) | selectattr('risk', 'eq', 'quantum_vulnerable') | list | length) %}
+        {%   set h_openssh = r.windows_openssh | default({}) %}
+        {%   if h_openssh.installed | default(false) %}
+        {%     set ns.openssh_hosts = ns.openssh_hosts + 1 %}
+        {%     if (h_openssh.kex_algorithms | default([]) | select('regex', '(?i)mlkem') | list | length) == 0 %}{% set ns.openssh_not_pqc = ns.openssh_not_pqc + 1 %}{% endif %}
+        {%   endif %}
+        {%   set _cff_summary = _pqc_cff_by_host.get(r.host, {}).summary | default({}) %}
+        {%   if _cff_summary | length > 0 %}
+        {%     set ns.cff_hosts = ns.cff_hosts + 1 %}
+        {%     set ns.cff_score_sum = ns.cff_score_sum + (_cff_summary.compliance_score | default(0)) %}
+        {%   endif %}
+        {%   set _cbom_components = (_pqc_cbom_by_host.get(r.host, {}).cbom | default({})).components | default([]) %}
+        {%   set ns.cbom_components = ns.cbom_components + (_cbom_components | length) %}
+        {%   for c in _cbom_components %}
+        {%     if (c.properties | default([]) | selectattr('name', 'eq', 'pqc:algorithm-class') | list | length) > 0 %}{% set ns.cbom_pqc_tagged = ns.cbom_pqc_tagged + 1 %}{% endif %}
+        {%   endfor %}
+        {% endfor %}
+
+        <section>
+            <h2>Fleet Executive Summary</h2>
+            <div class="card-grid">
+                <div class="card brand"><div class="num">{{ _pqc_all_reports | length }}</div><div class="lbl">Hosts Scanned</div></div>
+                <div class="card safe"><div class="num safe">{{ ns.pqc_ready }}</div><div class="lbl">PQC Ready</div></div>
+                <div class="card danger"><div class="num danger">{{ ns.not_ready }}</div><div class="lbl">Not PQC Ready</div></div>
+                <div class="card {{ 'danger' if ns.vuln_certs > 0 else 'safe' }}"><div class="num {{ 'danger' if ns.vuln_certs > 0 else 'safe' }}">{{ ns.vuln_certs }}</div><div class="lbl">Vulnerable Certs</div></div>
+                <div class="card {{ 'danger' if ns.openssh_not_pqc > 0 else 'safe' }}"><div class="num {{ 'danger' if ns.openssh_not_pqc > 0 else 'safe' }}">{{ ns.openssh_not_pqc }}</div><div class="lbl">OpenSSH Not PQC</div></div>
+                {% if ns.cff_hosts > 0 %}
+                <div class="card brand"><div class="num">{{ (ns.cff_score_sum / ns.cff_hosts) | round(1) }}%</div><div class="lbl">Avg CFF Compliance Score</div></div>
+                {% endif %}
+                {% if ns.cbom_components > 0 %}
+                <div class="card brand"><div class="num">{{ ns.cbom_components }}</div><div class="lbl">CBOM Crypto Components</div></div>
+                <div class="card safe"><div class="num safe">{{ ns.cbom_pqc_tagged }}</div><div class="lbl">CBOM PQC-Tagged</div></div>
+                {% endif %}
+            </div>
+        </section>
+
+        {# ── Host overview table ── #}
+        <section>
+            <h2>Host Overview</h2>
+            <table>
+                <thead><tr>
+                    <th>Hostname</th><th>OS</th><th>Build</th><th>PQC Ready</th>
+                    <th>OpenSSH</th><th>Certs</th><th>CFF Score</th><th>CBOM</th><th>Scanned</th>
+                </tr></thead>
+                <tbody>
+                {% for r in _pqc_all_reports | sort(attribute='host') %}
+                {%   set tls_groups = r.windows_tls_groups | default([]) %}
+                {%   set has_mlkem = tls_groups | select('regex', '(?i)mlkem') | list | length > 0 %}
+                {%   set h_openssh = r.windows_openssh | default({}) %}
+                {%   set h_openssh_pqc = (h_openssh.kex_algorithms | default([]) | select('regex', '(?i)mlkem') | list | length) > 0 %}
+                {%   set h_certs = r.windows_certificates | default([]) %}
+                {%   set h_certs_v = h_certs | selectattr('risk', 'eq', 'quantum_vulnerable') | list | length %}
+                {%   set h_cff_summary = _pqc_cff_by_host.get(r.host, {}).summary | default({}) %}
+                {%   set h_cbom_components = (_pqc_cbom_by_host.get(r.host, {}).cbom | default({})).components | default([]) %}
+                <tr>
+                    <td><strong class="mono"><a href="{{ r.host }}.html">{{ r.host }}</a></strong></td>
+                    <td class="mono" style="font-size:0.75rem;">{{ r.windows_os_name | default('—') }} {{ r.windows_os_display_version | default('') }}</td>
+                    <td class="mono">{{ r.windows_os_build | default('—') }}</td>
+                    <td>{% if has_mlkem %}<span class="badge safe">Ready</span>{% else %}<span class="badge vulnerable">Not Ready</span>{% endif %}</td>
+                    <td style="text-align:center;">{% if h_openssh.installed | default(false) %}<span class="badge {{ 'safe' if h_openssh_pqc else 'vulnerable' }}">{{ 'pqc' if h_openssh_pqc else 'classical' }}</span>{% else %}<span class="badge unknown">absent</span>{% endif %}</td>
+                    <td style="text-align:center;"><span style="color:var(--rh-danger-500); font-weight:700;">{{ h_certs_v }}</span> / {{ h_certs | length }}</td>
+                    <td style="text-align:center;">{% if h_cff_summary | length > 0 %}{{ h_cff_summary.compliance_score | default(0) }}%{% else %}—{% endif %}</td>
+                    <td style="text-align:center;">{% if h_cbom_components | length > 0 %}<a href="{{ r.host }}.html#cbom">{{ h_cbom_components | length }} components</a>{% else %}—{% endif %}</td>
+                    <td style="font-size:0.75rem; color:var(--rh-gray-500);">{{ r.collected_at | default('—') }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        {# ── AI-generated explanation of the failing findings, when requested ── #}
+        {% set _llm_explanation = pqc_llm_explanation | default('') %}
+        {% if _llm_explanation | length > 0 %}
+        <section>
+            <h2>AI Security Impact Analysis</h2>
+            <div class="ai-box">{{ _llm_explanation }}<span class="ai-disclaimer">Generated by an LLM from the fleet's failing CFF findings. Verify technical claims before acting on them.</span></div>
+        </section>
+        {% endif %}
+
+        {# ── Per-host detail ── #}
+        <section>
+            <h2>Host Detail</h2>
+            {% for r in _pqc_all_reports | sort(attribute='host') %}
+            {%   set tls_groups = r.windows_tls_groups | default([]) %}
+            {%   set has_mlkem = tls_groups | select('regex', '(?i)mlkem') | list | length > 0 %}
+            {%   set h_ns = namespace(pqc=[], classical=[]) %}
+            {%   for g in tls_groups %}
+            {%     if g is regex('(?i)mlkem') %}{% set h_ns.pqc = h_ns.pqc + [g] %}
+            {%     else %}{% set h_ns.classical = h_ns.classical + [g] %}{% endif %}
+            {%   endfor %}
+            <div class="host-detail">
+                <h3><span class="mono"><a href="{{ r.host }}.html" style="color:inherit;">{{ r.host }}</a></span>
+                    {% if has_mlkem %}<span class="badge safe">PQC Ready</span>{% else %}<span class="badge vulnerable">Not PQC Ready</span>{% endif %}
+                    <span class="badge unknown" style="margin-left:4px;">build {{ r.windows_os_build | default('?') }}</span>
+                </h3>
+
+                <div class="host-sub"><h4>Operating System</h4><div class="mono">{{ r.windows_os_name | default('—') }} {{ r.windows_os_version | default('') }} {{ r.windows_os_display_version | default('') }}</div></div>
+
+                {% if h_ns.pqc | length > 0 or h_ns.classical | length > 0 %}
+                <div class="host-sub">
+                    <h4>Schannel TLS Supported Groups</h4>
+                    <div class="tag-list">
+                    {% for g in h_ns.pqc %}<span class="tag safe">{{ g }}</span>{% endfor %}
+                    {% for g in h_ns.classical %}<span class="tag vulnerable">{{ g }}</span>{% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% set h_openssh = r.windows_openssh | default({}) %}
+                {% if h_openssh.installed | default(false) %}
+                <div class="host-sub">
+                    <h4>OpenSSH for Windows</h4>
+                    <div class="mono" style="margin-bottom:6px;">{{ h_openssh.version | default('—') }} — service: {{ h_openssh.service_status | default('—') }}</div>
+                    <table><thead><tr><th>KEX Algorithm</th><th>Risk</th></tr></thead><tbody>
+                    {% for k in (h_openssh.kex_algorithms | default([])) %}
+                    {% set k_safe = k is regex('(?i)mlkem') %}
+                    <tr><td class="mono" style="font-size:0.72rem;">{{ k }}</td><td><span class="badge {{ 'safe' if k_safe else 'vulnerable' }}">{{ 'quantum safe' if k_safe else 'quantum vulnerable' }}</span></td></tr>
+                    {% endfor %}
+                    </tbody></table>
+                </div>
+                {% endif %}
+
+                {% set h_certs = r.windows_certificates | default([]) %}
+                {% if h_certs | length > 0 %}
+                <div class="host-sub">
+                    <h4>Certificates ({{ h_certs | selectattr('risk', 'eq', 'quantum_vulnerable') | list | length }} vulnerable / {{ h_certs | length }} total)</h4>
+                    <table><thead><tr><th>Subject</th><th>Public Key</th><th>Signature</th><th>Size</th><th>Expires</th><th>Risk</th></tr></thead><tbody>
+                    {% for cert in h_certs %}
+                    <tr><td class="mono" style="font-size:0.72rem;">{{ cert.subject | default('unknown') }}</td><td>{{ cert.public_key_algorithm | default('unknown') }}</td><td>{{ cert.signature_algorithm | default('unknown') }}</td><td>{{ cert.public_key_size | default(0) }}</td><td style="font-size:0.78rem;">{{ cert.expires | default('—') }}</td><td><span class="badge {{ cert.risk | default('unknown') | replace('quantum_', '') }}">{{ cert.risk | default('unknown') | replace('_', ' ') }}</span></td></tr>
+                    {% endfor %}
+                    </tbody></table>
+                </div>
+                {% endif %}
+
+                {% set h_cff = _pqc_cff_by_host.get(r.host, {}) %}
+                {% set h_findings = h_cff.findings | default([]) %}
+                {% set h_failed = h_findings | selectattr('status', 'eq', 'fail') | list %}
+                {% if h_failed | length > 0 %}
+                <div class="host-sub">
+                    <h4>Failed CFF Findings ({{ h_failed | length }} / {{ h_findings | length }})</h4>
+                    <table><thead><tr><th>Rule</th><th>Title</th><th>Severity</th><th>Remediation</th></tr></thead><tbody>
+                    {% for f in h_failed %}
+                    {% set rem = f.remediation | default({}) %}
+                    <tr><td class="mono" style="font-size:0.72rem;">{{ f.rule_id }}</td><td>{{ f.title }}</td><td>{{ f.severity }}</td><td>{% if rem.available | default(false) %}<span class="badge hybrid">{{ rem.role }}</span>{% else %}<span class="badge unknown">manual</span>{% endif %}</td></tr>
+                    {% endfor %}
+                    </tbody></table>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+    </div>
+    <footer><p>Generated by <span class="rh">Red Hat</span> Ansible Automation Platform — PQC Cryptographic Discovery | {{ ansible_date_time.iso8601 }}</p></footer>
+</body>
+</html>

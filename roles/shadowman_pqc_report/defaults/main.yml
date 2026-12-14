@@ -1,0 +1,9 @@
+---
+shadowman_pqc_report_dest_host: report.shadowman.dev
+shadowman_pqc_report_mode: "0644"
+
+shadowman_pqc_report_rhel_template_src: >-
+  /usr/share/ansible/collections/ansible_collections/pqc/ansible/roles/crypto_posture_snapshot/templates/report_aggregate.html.j2
+shadowman_pqc_report_rhel_dest: /var/www/html/pqc_rhel_fleet_report.html
+
+shadowman_pqc_report_windows_dest: /var/www/html/pqc_windows_fleet_report.html
