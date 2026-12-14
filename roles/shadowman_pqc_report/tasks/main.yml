@@ -2,12 +2,14 @@
 - name: Determine which scanned hosts in the play are RHEL or Windows
   ansible.builtin.set_fact:
     shadowman_pqc_report_rhel_reports: >-
-      {{ ansible_play_hosts_all | map('extract', hostvars)
+      {{ ansible_play_hosts | map('extract', hostvars)
          | selectattr('ansible_os_family', 'eq', 'RedHat')
+         | selectattr('pqc_crypto_report', 'defined')
          | map(attribute='pqc_crypto_report') | list }}
     shadowman_pqc_report_windows_reports: >-
-      {{ ansible_play_hosts_all | map('extract', hostvars)
+      {{ ansible_play_hosts | map('extract', hostvars)
          | selectattr('ansible_os_family', 'eq', 'Windows')
+         | selectattr('pqc_crypto_report', 'defined')
          | map(attribute='pqc_crypto_report') | list }}
   run_once: true
 
