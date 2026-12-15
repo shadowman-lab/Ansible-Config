@@ -9,10 +9,11 @@ from the `pqc_crypto_report` fact set by `pqc.ansible.crypto_posture_snapshot`
 Produces a separate aggregate report per platform, and skips either one when
 no hosts of that platform were scanned in the play.
 
-It also writes a fleet-wide JSON report (CFF-style findings plus a per-host
-compliance summary) built from the `pqc_normalized` fact set by
-`pqc.ansible.normalize_pqc`, for dashboarding in tools like Grafana. See
-"Grafana dashboard" below.
+It also writes a fleet-wide JSON report built from facts computed on each
+host after the scan roles run — CFF-style findings and a per-host compliance
+summary (`pqc_normalized`), a Host-Overview-style row per host (`pqc_overview`),
+and itemized SSH key/certificate/TLS-service detail (`pqc_detail`) — for
+dashboarding in tools like Grafana. See "Grafana dashboard" below.
 
 Requirements
 ------------
@@ -21,10 +22,21 @@ Requirements
 - Run after a play (or earlier in the same play) that has already set
   `pqc_crypto_report` in hostvars for every host, via the `pqc.ansible`
   collection's scan roles
-- For the JSON report, that same play must also have run
-  `pqc.ansible.normalize_pqc` against `pqc_crypto_report` and registered the
-  result as `pqc_normalized` in hostvars (skipped per host, and omitted from
-  the JSON, if not present)
+- For the JSON report, that same play must also have computed the following
+  per host and registered them in hostvars (each is skipped, and simply
+  omitted from the JSON, for any host where it's missing):
+  - `pqc_normalized` — result of `pqc.ansible.normalize_pqc` against
+    `pqc_crypto_report` (run with `delegate_to: localhost`, since it's a
+    Python-only module that can't execute against Windows/WinRM targets)
+  - `pqc_cbom` — result of `pqc.ansible.generate_cbom` against
+    `pqc_crypto_report`, RHEL hosts only (the module only understands the
+    RHEL-shaped report; also needs `delegate_to: localhost`)
+  - `pqc_overview` — a hand-built dict mirroring the HTML report's Host
+    Overview row (OS/OpenSSL version, crypto-policy or build, PQC-ready flag,
+    SSH key/cert/TLS-service vulnerable-vs-total counts, OpenSSH status,
+    CBOM component count)
+  - `pqc_detail` — a dict of `ssh_host_keys`/`certificates`/`tls_services`
+    lists, each item tagged with `host`, for per-host drill-down
 - `ansible_os_family` must be gathered (facts collected) for every scanned host
 
 Role Variables
@@ -54,21 +66,11 @@ None
 Example Playbook
 ----------------
 
+See `Ansible-Config/pqcreport.yml` for the full working example (scan roles,
+`normalize_pqc`, `generate_cbom`, and the `pqc_overview`/`pqc_detail`
+set_fact tasks) followed by:
+
 ```yaml
-- hosts: all
-  roles:
-    - role: pqc.ansible.crypto_posture_snapshot
-      when: ansible_os_family == "RedHat"
-    - role: pqc.ansible.crypto_posture_snapshot_windows
-      when: ansible_os_family == "Windows"
-
-  tasks:
-    - name: Normalize PQC posture into CFF findings
-      pqc.ansible.normalize_pqc:
-        crypto_report: "{{ pqc_crypto_report }}"
-      register: pqc_normalized
-      when: pqc_crypto_report is defined
-
 - hosts: all
   run_once: true
   roles:
@@ -96,34 +98,77 @@ It has the shape:
   "summaries": [
     {"host": "web01.example.com", "platform": "rhel", "collected_at": "...",
      "total": 16, "pass": 11, "fail": 5, "error": 0,
-     "not_applicable": 0, "not_checked": 0, "compliance_score": 68.8}
+     "not_applicable": 0, "not_checked": 0, "compliance_score": 68.8,
+     "os_info": "OpenSSL 3.2.2", "policy_or_build": "FUTURE",
+     "pqc_ready": true,
+     "ssh_keys_total": 3, "ssh_keys_vulnerable": 1,
+     "certs_total": 12, "certs_vulnerable": 4,
+     "tls_services_total": 2, "tls_services_vulnerable": 0,
+     "openssh_installed": false, "openssh_pqc": false,
+     "cbom_components": 27}
   ],
   "findings": [
     {"host": "web01.example.com", "rule_id": "pqc_openssl_mlkem_support",
      "title": "OpenSSL ML-KEM Key Exchange Support", "status": "fail",
      "severity": "high", "category": "Cryptographic Libraries", "...": "..."}
+  ],
+  "ssh_host_keys": [
+    {"host": "web01.example.com", "path": "/etc/ssh/ssh_host_ed25519_key",
+     "algorithm": "ed25519", "bits": 256, "risk": "quantum_vulnerable"}
+  ],
+  "certificates": [
+    {"host": "web01.example.com", "path": "/etc/pki/tls/certs/server.pem",
+     "public_key_algorithm": "rsaEncryption", "public_key_size": 2048,
+     "expires": "2027-01-01", "risk": "quantum_vulnerable"}
+  ],
+  "tls_services": [
+    {"host": "web01.example.com", "port": 443, "protocol": "TLSv1.3",
+     "cipher": "TLS_AES_256_GCM_SHA384", "key_exchange": "x25519",
+     "key_exchange_risk": "quantum_vulnerable"}
   ]
 }
 ```
 
+`os_info`/`policy_or_build`/`openssh_installed`/`openssh_pqc` are RHEL- or
+Windows-specific (the other platform's row just carries the not-applicable
+default — `""`/`0`/`false`); `certificates` mixes RHEL (`path`) and Windows
+(`subject`) rows in one array, distinguished by whichever field is populated.
+`cbom_components` is always `0` for Windows hosts — `generate_cbom` only
+understands the RHEL-shaped report.
+
 To chart it in Grafana (e.g. `grafprom.shadowman.dev`), install the
 **Infinity** datasource plugin (`yesoreyeram-infinity-datasource`), point it
-at the URL above, and query:
+at the URL above, and query whichever top-level array a panel needs via
+`root_selector` (`summaries`, `findings`, `ssh_host_keys`, `certificates`,
+`tls_services`). For string-field filters (`status`, `severity`, `host`),
+use operator `equals`, not `==` — `==` is for numeric comparisons only and
+silently matches nothing on string fields.
 
-- `$.summaries[*]` — fleet-wide compliance score, pass/fail counts per host
-- `$.findings[*]` — a findings table, filterable by `severity`/`category`/`status`
+Two starter dashboards are provided under `../../grafana/`
+(repo path: `Ansible-Config/grafana/`):
 
-A starter dashboard is provided at `../../grafana/pqc-posture.json`
-(repo path: `Ansible-Config/grafana/pqc-posture.json`). It has stat panels
-for fleet readiness, high-severity failures, hosts scanned, and PQ-ready host
-count, a per-host compliance bar chart, a per-host summary table, and a
-failed-findings table. To use it:
+- **`pqc-posture.json`** — fleet-wide view: stat tiles (fleet readiness,
+  high-severity failures, hosts scanned, PQ-ready count), a per-host
+  compliance bar chart, a full Host Overview table (mirrors the HTML
+  report's table), and a failed-findings table.
+- **`pqc-host-detail.json`** — companion per-host drill-down: SSH host keys,
+  certificates, active TLS services, and failed findings for one host,
+  selected via a `pqc_host` textbox variable (type the hostname exactly as
+  it appears in the Host Overview table).
+
+To use either:
 
 1. Install the Infinity plugin in Grafana and add an Infinity datasource.
-2. In Grafana, **Dashboards → New → Import**, upload `pqc-posture.json`.
+2. In Grafana, **Dashboards → New → Import**, upload the dashboard JSON.
 3. When prompted, map the `PQC-Infinity` input to your Infinity datasource.
 4. Set the `pqc_report_url` dashboard variable to your report URL if it
    differs from the default (`http://report.shadowman.dev/pqc_fleet_report.json`).
+
+These dashboards were hand-authored against the Infinity plugin's query
+schema rather than exported from a running Grafana, so panel/variable config
+(operator names, filter shapes) may need small adjustments to match your
+installed plugin version — check a panel's query editor against what's
+written here if something doesn't filter as expected.
 
 Each run overwrites the file, so panels reflect the latest scan only; there's
 no history across runs unless the file is archived with a timestamp between

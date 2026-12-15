@@ -17,6 +17,51 @@
         crypto_report: "{{ pqc_crypto_report }}"
       register: pqc_normalized
       when: pqc_crypto_report is defined
+      delegate_to: localhost
+      become: false
+
+    - name: Generate CBOM for PQC crypto assets
+      pqc.ansible.generate_cbom:
+        crypto_report: "{{ pqc_crypto_report }}"
+      register: pqc_cbom
+      when: pqc_crypto_report is defined and ansible_os_family == "RedHat"
+      delegate_to: localhost
+      become: false
+
+    - name: Compute PQC host overview fields for reporting
+      ansible.builtin.set_fact:
+        pqc_overview: >-
+          {{ {
+               'os_info': (pqc_crypto_report.openssl_version | default('') | regex_replace('\s*\(.*\)', ''))
+                          if ansible_os_family == 'RedHat'
+                          else ((pqc_crypto_report.windows_os_name | default('')) ~ ' ' ~ (pqc_crypto_report.windows_os_display_version | default(''))),
+               'policy_or_build': (((pqc_crypto_report.crypto_policy | default({})).profile | default('')))
+                          if ansible_os_family == 'RedHat'
+                          else (pqc_crypto_report.windows_os_build | default('')),
+               'pqc_ready': (pqc_crypto_report.openssl_tls1_3_groups | default('') is regex('(?i)mlkem'))
+                          if ansible_os_family == 'RedHat'
+                          else ((pqc_crypto_report.windows_tls_groups | default([]) | select('regex', '(?i)mlkem') | list | length) > 0),
+               'ssh_keys_total': (pqc_crypto_report.ssh_host_keys | default([]) | length) if ansible_os_family == 'RedHat' else 0,
+               'ssh_keys_vulnerable': (pqc_crypto_report.ssh_host_keys | default([]) | selectattr('risk', 'eq', 'quantum_vulnerable') | list | length) if ansible_os_family == 'RedHat' else 0,
+               'certs_total': (pqc_crypto_report.system_certificates | default([]) | length) if ansible_os_family == 'RedHat' else (pqc_crypto_report.windows_certificates | default([]) | length),
+               'certs_vulnerable': (pqc_crypto_report.system_certificates | default([]) | selectattr('risk', 'eq', 'quantum_vulnerable') | list | length) if ansible_os_family == 'RedHat' else (pqc_crypto_report.windows_certificates | default([]) | selectattr('risk', 'eq', 'quantum_vulnerable') | list | length),
+               'tls_services_total': (pqc_crypto_report.tls_services | default([]) | length) if ansible_os_family == 'RedHat' else 0,
+               'tls_services_vulnerable': (pqc_crypto_report.tls_services | default([]) | selectattr('key_exchange_risk', 'eq', 'quantum_vulnerable') | list | length) if ansible_os_family == 'RedHat' else 0,
+               'openssh_installed': false if ansible_os_family == 'RedHat' else ((pqc_crypto_report.windows_openssh | default({})).installed | default(false)),
+               'openssh_pqc': false if ansible_os_family == 'RedHat' else ((pqc_crypto_report.windows_openssh.kex_algorithms | default([]) | select('regex', '(?i)mlkem') | list | length) > 0),
+               'cbom_components': ((((pqc_cbom | default({})).cbom | default({})).components | default([])) | length),
+             } }}
+      when: pqc_crypto_report is defined
+
+    - name: Tag PQC detail rows with host for reporting
+      ansible.builtin.set_fact:
+        pqc_detail:
+          ssh_host_keys: "{{ (pqc_crypto_report.ssh_host_keys | default([])) | map('combine', {'host': inventory_hostname}) | list }}"
+          certificates: >-
+            {{ ((pqc_crypto_report.system_certificates | default([])) + (pqc_crypto_report.windows_certificates | default([])))
+               | map('combine', {'host': inventory_hostname}) | list }}
+          tls_services: "{{ (pqc_crypto_report.tls_services | default([])) | map('combine', {'host': inventory_hostname}) | list }}"
+      when: pqc_crypto_report is defined
 
 - name: Render fleet-wide PQC posture report
   hosts: all

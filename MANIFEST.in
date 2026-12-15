@@ -4,6 +4,7 @@ include *.yml
 include .vscode/extensions.json
 include devfile.yaml
 include grafana/pqc-posture.json
+include grafana/pqc-host-detail.json
 include *.code-workspace
 recursive-exclude .git *
 recursive-include collections *.yml

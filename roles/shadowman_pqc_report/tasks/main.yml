@@ -42,7 +42,8 @@
          [ hostvars[item].pqc_normalized.summary
            | combine({'host': item,
                       'platform': hostvars[item].pqc_crypto_report.platform | default('rhel'),
-                      'collected_at': hostvars[item].pqc_normalized.scan_metadata.timestamp}) ] }}
+                      'collected_at': hostvars[item].pqc_normalized.scan_metadata.timestamp})
+           | combine(hostvars[item].pqc_overview | default({})) ] }}
   loop: "{{ ansible_play_hosts }}"
   when: hostvars[item].pqc_normalized is defined
   run_once: true
@@ -57,6 +58,36 @@
          | sum(start=[]) }}
   run_once: true
 
+- name: Collect fleet-wide PQC SSH host key detail for the JSON export
+  ansible.builtin.set_fact:
+    shadowman_pqc_report_ssh_host_keys: >-
+      {{ ansible_play_hosts | map('extract', hostvars)
+         | selectattr('pqc_detail', 'defined')
+         | map(attribute='pqc_detail')
+         | map(attribute='ssh_host_keys')
+         | sum(start=[]) }}
+  run_once: true
+
+- name: Collect fleet-wide PQC certificate detail for the JSON export
+  ansible.builtin.set_fact:
+    shadowman_pqc_report_certificates: >-
+      {{ ansible_play_hosts | map('extract', hostvars)
+         | selectattr('pqc_detail', 'defined')
+         | map(attribute='pqc_detail')
+         | map(attribute='certificates')
+         | sum(start=[]) }}
+  run_once: true
+
+- name: Collect fleet-wide PQC TLS service detail for the JSON export
+  ansible.builtin.set_fact:
+    shadowman_pqc_report_tls_services: >-
+      {{ ansible_play_hosts | map('extract', hostvars)
+         | selectattr('pqc_detail', 'defined')
+         | map(attribute='pqc_detail')
+         | map(attribute='tls_services')
+         | sum(start=[]) }}
+  run_once: true
+
 - name: Write fleet-wide PQC JSON report
   ansible.builtin.copy:
     content: >-
@@ -64,6 +95,9 @@
            'generated_at': now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ'),
            'summaries': shadowman_pqc_report_summaries | default([]),
            'findings': shadowman_pqc_report_findings | default([]),
+           'ssh_host_keys': shadowman_pqc_report_ssh_host_keys | default([]),
+           'certificates': shadowman_pqc_report_certificates | default([]),
+           'tls_services': shadowman_pqc_report_tls_services | default([]),
          } | to_nice_json }}
     dest: "{{ shadowman_pqc_report_json_dest }}"
     mode: "{{ shadowman_pqc_report_mode }}"

@@ -202,7 +202,7 @@
           "calcs": [
             "count"
           ],
-          "fields": "",
+          "fields": "/^Host$/",
           "values": false
         },
         "showPercentChange": false,
@@ -236,14 +236,14 @@
           "filters": [
             {
               "field": "severity",
-              "operator": "==",
+              "operator": "equals",
               "value": [
                 "high"
               ]
             },
             {
               "field": "status",
-              "operator": "==",
+              "operator": "equals",
               "value": [
                 "fail"
               ]
@@ -304,7 +304,7 @@
           "calcs": [
             "count"
           ],
-          "fields": "",
+          "fields": "/^Host$/",
           "values": false
         },
         "showPercentChange": false,
@@ -385,7 +385,7 @@
           "calcs": [
             "count"
           ],
-          "fields": "",
+          "fields": "/^Host$/",
           "values": false
         },
         "showPercentChange": false,
@@ -494,7 +494,7 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 14,
+        "w": 24,
         "x": 0,
         "y": 4
       },
@@ -562,7 +562,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_PQC-INFINITY}"
       },
-      "description": "Per-host PQC scan summary from the latest run",
+      "description": "Per-host PQC overview from the latest run — mirrors the HTML report's Host Overview table. CBOM Components is always 0 until pqc_write_cbom and CBOM ingestion are wired up.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -586,10 +586,6 @@
               {
                 "color": "green",
                 "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
               }
             ]
           }
@@ -626,14 +622,134 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PQC Ready"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "false": {
+                        "color": "red",
+                        "index": 1,
+                        "text": "Not Ready"
+                      },
+                      "true": {
+                        "color": "green",
+                        "index": 0,
+                        "text": "Ready"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "OpenSSH Installed"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "false": {
+                        "color": "gray",
+                        "index": 1,
+                        "text": "Absent"
+                      },
+                      "true": {
+                        "color": "blue",
+                        "index": 0,
+                        "text": "Installed"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "OpenSSH PQC"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "false": {
+                        "color": "red",
+                        "index": 1,
+                        "text": "Classical"
+                      },
+                      "true": {
+                        "color": "green",
+                        "index": 0,
+                        "text": "PQC"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Vuln$"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
           }
         ]
       },
       "gridPos": {
-        "h": 9,
-        "w": 10,
-        "x": 14,
-        "y": 4
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 13
       },
       "id": 6,
       "options": {
@@ -661,29 +777,74 @@
               "type": "string"
             },
             {
-              "selector": "collected_at",
-              "text": "Collected At",
-              "type": "timestamp"
+              "selector": "os_info",
+              "text": "OS / OpenSSL",
+              "type": "string"
             },
             {
-              "selector": "total",
-              "text": "Total",
+              "selector": "policy_or_build",
+              "text": "Policy / Build",
+              "type": "string"
+            },
+            {
+              "selector": "pqc_ready",
+              "text": "PQC Ready",
+              "type": "string"
+            },
+            {
+              "selector": "ssh_keys_vulnerable",
+              "text": "SSH Keys Vuln",
               "type": "number"
             },
             {
-              "selector": "pass",
-              "text": "Pass",
+              "selector": "ssh_keys_total",
+              "text": "SSH Keys Total",
               "type": "number"
             },
             {
-              "selector": "fail",
-              "text": "Fail",
+              "selector": "certs_vulnerable",
+              "text": "Certs Vuln",
               "type": "number"
+            },
+            {
+              "selector": "certs_total",
+              "text": "Certs Total",
+              "type": "number"
+            },
+            {
+              "selector": "tls_services_vulnerable",
+              "text": "TLS Svcs Vuln",
+              "type": "number"
+            },
+            {
+              "selector": "tls_services_total",
+              "text": "TLS Svcs Total",
+              "type": "number"
+            },
+            {
+              "selector": "openssh_installed",
+              "text": "OpenSSH Installed",
+              "type": "string"
+            },
+            {
+              "selector": "openssh_pqc",
+              "text": "OpenSSH PQC",
+              "type": "string"
             },
             {
               "selector": "compliance_score",
               "text": "Compliance %",
               "type": "number"
+            },
+            {
+              "selector": "cbom_components",
+              "text": "CBOM Components",
+              "type": "number"
+            },
+            {
+              "selector": "collected_at",
+              "text": "Scanned",
+              "type": "timestamp"
             }
           ],
           "datasource": {
@@ -704,7 +865,7 @@
           }
         }
       ],
-      "title": "Per-Host Summary (Latest)",
+      "title": "Host Overview",
       "type": "table"
     },
     {
@@ -801,7 +962,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 13
+        "y": 23
       },
       "id": 7,
       "options": {
@@ -856,7 +1017,7 @@
           "filters": [
             {
               "field": "status",
-              "operator": "==",
+              "operator": "equals",
               "value": [
                 "fail"
               ]
