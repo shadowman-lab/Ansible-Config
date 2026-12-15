@@ -140,9 +140,28 @@ To chart it in Grafana (e.g. `grafprom.shadowman.dev`), install the
 **Infinity** datasource plugin (`yesoreyeram-infinity-datasource`), point it
 at the URL above, and query whichever top-level array a panel needs via
 `root_selector` (`summaries`, `findings`, `ssh_host_keys`, `certificates`,
-`tls_services`). For string-field filters (`status`, `severity`, `host`),
-use operator `equals`, not `==` — `==` is for numeric comparisons only and
-silently matches nothing on string fields.
+`tls_services`).
+
+The Infinity datasource's query-level `filters` array proved unreliable
+against the installed plugin version while building these dashboards — wrong
+operator names (`==` instead of `equals` for strings, `>=` not recognized at
+all for numbers), ANDing multiple filters together, and substituting a
+dashboard variable (`${pqc_host}`) into a filter's `value` all failed
+silently rather than erroring, so a broken filter just returns unfiltered
+(or empty) data instead of failing visibly. Because of that, both dashboards
+below now avoid `filters` where possible:
+
+- Single-literal-value conditions (e.g. `status == fail`, `severity == high`,
+  numeric thresholds) are applied with a Grafana-core **`filterByValue`
+  transformation** on the panel instead, since that's datasource-independent.
+- Per-host filtering also uses a `filterByValue` transformation, with the
+  filter's value set to the `$pqc_host` dashboard variable (e.g. `fieldName:
+  "Host"`, matcher `equal`, value `$pqc_host`). Unlike Infinity's own
+  `filters` array, Grafana-core transformations do correctly substitute
+  dashboard variables, so this reliably narrows every table to the host
+  picked in the dropdown. Grafana's built-in column filter (the funnel icon
+  in a table's column header) remains available as a 100% client-side manual
+  fallback if needed.
 
 Two starter dashboards are provided under `../../grafana/`
 (repo path: `Ansible-Config/grafana/`):
@@ -152,9 +171,10 @@ Two starter dashboards are provided under `../../grafana/`
   compliance bar chart, a full Host Overview table (mirrors the HTML
   report's table), and a failed-findings table.
 - **`pqc-host-detail.json`** — companion per-host drill-down: SSH host keys,
-  certificates, active TLS services, and failed findings for one host,
-  selected via a `pqc_host` textbox variable (type the hostname exactly as
-  it appears in the Host Overview table).
+  certificates, active TLS services, and failed findings. A `pqc_host`
+  dropdown (a Grafana "Query" variable backed by the Infinity datasource,
+  listing real hostnames from `summaries[*].host`) filters all four tables
+  to the selected host via a `filterByValue` transformation on each panel.
 
 To use either:
 
@@ -165,10 +185,14 @@ To use either:
    differs from the default (`http://report.shadowman.dev/pqc_fleet_report.json`).
 
 These dashboards were hand-authored against the Infinity plugin's query
-schema rather than exported from a running Grafana, so panel/variable config
-(operator names, filter shapes) may need small adjustments to match your
-installed plugin version — check a panel's query editor against what's
-written here if something doesn't filter as expected.
+schema rather than exported from a running Grafana. Panel queries and
+transformations are the more reliable part (core Grafana or simple literal
+filters); the `pqc_host` variable's "Query" type config is the highest-risk
+piece — variable-query editors are the most version-sensitive part of any
+datasource plugin, and if the dropdown comes in empty or broken after
+import, recreate it manually: Dashboard settings → Variables → New variable
+→ type **Query**, datasource **Infinity**, then configure a JSON query with
+`root_selector: summaries` and a `host` column, the same as any panel query.
 
 Each run overwrites the file, so panels reflect the latest scan only; there's
 no history across runs unless the file is archived with a timestamp between

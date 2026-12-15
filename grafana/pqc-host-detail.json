@@ -46,7 +46,7 @@
       }
     ]
   },
-  "description": "Companion to the PQC Fleet Posture dashboard — per-host drill-down mirroring the HTML report's Host Detail sections (SSH host keys, certificates, active TLS services, failed findings) for one host at a time.",
+  "description": "Companion to the PQC Fleet Posture dashboard \u2014 per-host drill-down mirroring the HTML report's Host Detail sections (SSH host keys, certificates, active TLS services, failed findings). Pick a host from the Host dropdown above to filter every table on this dashboard to that host.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
@@ -57,7 +57,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_PQC-INFINITY}"
       },
-      "description": "SSH host key files discovered on the selected host (RHEL only — not applicable to Windows)",
+      "description": "SSH host key files across the fleet (RHEL only \u2014 not applicable to Windows). Filtered to the host selected in the Host dropdown.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -133,6 +133,11 @@
         {
           "columns": [
             {
+              "selector": "host",
+              "text": "Host",
+              "type": "string"
+            },
+            {
               "selector": "path",
               "text": "Key Path",
               "type": "string"
@@ -157,15 +162,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_PQC-INFINITY}"
           },
-          "filters": [
-            {
-              "field": "host",
-              "operator": "equals",
-              "value": [
-                "${pqc_host}"
-              ]
-            }
-          ],
+          "filters": [],
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -179,6 +176,26 @@
           }
         }
       ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "$pqc_host"
+                  }
+                },
+                "fieldName": "Host"
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          }
+        }
+      ],
       "title": "SSH Host Keys",
       "type": "table"
     },
@@ -187,7 +204,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_PQC-INFINITY}"
       },
-      "description": "Certificates discovered on the selected host (path = RHEL system certs, subject = Windows cert store entries)",
+      "description": "Certificates across the fleet (path = RHEL system certs, subject = Windows cert store entries). Filtered to the host selected in the Host dropdown.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -263,6 +280,11 @@
         {
           "columns": [
             {
+              "selector": "host",
+              "text": "Host",
+              "type": "string"
+            },
+            {
               "selector": "path",
               "text": "Path",
               "type": "string"
@@ -302,15 +324,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_PQC-INFINITY}"
           },
-          "filters": [
-            {
-              "field": "host",
-              "operator": "equals",
-              "value": [
-                "${pqc_host}"
-              ]
-            }
-          ],
+          "filters": [],
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -324,6 +338,26 @@
           }
         }
       ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "$pqc_host"
+                  }
+                },
+                "fieldName": "Host"
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          }
+        }
+      ],
       "title": "Certificates",
       "type": "table"
     },
@@ -332,7 +366,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_PQC-INFINITY}"
       },
-      "description": "Active TLS listeners probed on the selected host (RHEL only — not applicable to Windows)",
+      "description": "Active TLS listeners across the fleet (RHEL only \u2014 not applicable to Windows). Filtered to the host selected in the Host dropdown.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -412,6 +446,11 @@
         {
           "columns": [
             {
+              "selector": "host",
+              "text": "Host",
+              "type": "string"
+            },
+            {
               "selector": "port",
               "text": "Port",
               "type": "number"
@@ -441,15 +480,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_PQC-INFINITY}"
           },
-          "filters": [
-            {
-              "field": "host",
-              "operator": "equals",
-              "value": [
-                "${pqc_host}"
-              ]
-            }
-          ],
+          "filters": [],
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -463,6 +494,26 @@
           }
         }
       ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "$pqc_host"
+                  }
+                },
+                "fieldName": "Host"
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          }
+        }
+      ],
       "title": "Active TLS Services",
       "type": "table"
     },
@@ -471,7 +522,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_PQC-INFINITY}"
       },
-      "description": "Failed CFF findings for the selected host",
+      "description": "Failed CFF findings across the fleet. Filtered to the host selected in the Host dropdown.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -564,6 +615,16 @@
         {
           "columns": [
             {
+              "selector": "host",
+              "text": "Host",
+              "type": "string"
+            },
+            {
+              "selector": "status",
+              "text": "Status",
+              "type": "string"
+            },
+            {
               "selector": "rule_id",
               "text": "Rule",
               "type": "string"
@@ -593,22 +654,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_PQC-INFINITY}"
           },
-          "filters": [
-            {
-              "field": "host",
-              "operator": "equals",
-              "value": [
-                "${pqc_host}"
-              ]
-            },
-            {
-              "field": "status",
-              "operator": "equals",
-              "value": [
-                "fail"
-              ]
-            }
-          ],
+          "filters": [],
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -619,6 +665,35 @@
           "url_options": {
             "data": "",
             "method": "GET"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "$pqc_host"
+                  }
+                },
+                "fieldName": "Host"
+              },
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "fail"
+                  }
+                },
+                "fieldName": "Status"
+              }
+            ],
+            "match": "all",
+            "type": "include"
           }
         }
       ],
@@ -657,23 +732,48 @@
         "type": "textbox"
       },
       {
-        "current": {
-          "text": "",
-          "value": ""
+        "current": {},
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_PQC-INFINITY}"
         },
+        "definition": "Hosts from pqc_fleet_report.json",
         "hide": 0,
+        "includeAll": false,
         "label": "Host",
+        "multi": false,
         "name": "pqc_host",
-        "options": [
-          {
-            "selected": true,
-            "text": "",
-            "value": ""
-          }
-        ],
-        "query": "",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "host",
+                "text": "Host",
+                "type": "string"
+              }
+            ],
+            "filters": [],
+            "format": "table",
+            "parser": "backend",
+            "refId": "variable",
+            "root_selector": "summaries",
+            "source": "url",
+            "type": "json",
+            "url": "${pqc_report_url}",
+            "url_options": {
+              "data": "",
+              "method": "GET"
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 2,
+        "regex": "",
         "skipUrlSync": false,
-        "type": "textbox"
+        "sort": 1,
+        "type": "query"
       }
     ]
   },
@@ -681,7 +781,9 @@
     "from": "now-30d",
     "to": "now"
   },
-  "timepicker": {},
+  "timepicker": {
+    "hidden": true
+  },
   "timezone": "browser",
   "title": "PQC Host Detail",
   "uid": "pqc-host-detail-001",

@@ -233,22 +233,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_PQC-INFINITY}"
           },
-          "filters": [
-            {
-              "field": "severity",
-              "operator": "equals",
-              "value": [
-                "high"
-              ]
-            },
-            {
-              "field": "status",
-              "operator": "equals",
-              "value": [
-                "fail"
-              ]
-            }
-          ],
+          "filters": [],
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -259,6 +244,35 @@
           "url_options": {
             "data": "",
             "method": "GET"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "high"
+                  }
+                },
+                "fieldName": "Severity"
+              },
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "fail"
+                  }
+                },
+                "fieldName": "Status"
+              }
+            ],
+            "match": "all",
+            "type": "include"
           }
         }
       ],
@@ -411,15 +425,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_PQC-INFINITY}"
           },
-          "filters": [
-            {
-              "field": "compliance_score",
-              "operator": ">=",
-              "value": [
-                "80"
-              ]
-            }
-          ],
+          "filters": [],
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -433,7 +439,27 @@
           }
         }
       ],
-      "title": "PQ-Ready (>=80%)",
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "greaterOrEqual",
+                  "options": {
+                    "value": 80
+                  }
+                },
+                "fieldName": "Compliance %"
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          }
+        }
+      ],
+      "title": "Compliance ≥80%",
       "type": "stat"
     },
     {
@@ -562,7 +588,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_PQC-INFINITY}"
       },
-      "description": "Per-host PQC overview from the latest run — mirrors the HTML report's Host Overview table. CBOM Components is always 0 until pqc_write_cbom and CBOM ingestion are wired up.",
+      "description": "Per-host PQC overview from the latest run — mirrors the HTML report's Host Overview table. CBOM Components is the component count from generate_cbom (RHEL only — always 0 for Windows hosts, which have no CBOM support).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1014,15 +1040,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_PQC-INFINITY}"
           },
-          "filters": [
-            {
-              "field": "status",
-              "operator": "equals",
-              "value": [
-                "fail"
-              ]
-            }
-          ],
+          "filters": [],
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -1033,6 +1051,26 @@
           "url_options": {
             "data": "",
             "method": "GET"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "fail"
+                  }
+                },
+                "fieldName": "Status"
+              }
+            ],
+            "match": "all",
+            "type": "include"
           }
         }
       ],
@@ -1076,7 +1114,9 @@
     "from": "now-30d",
     "to": "now"
   },
-  "timepicker": {},
+  "timepicker": {
+    "hidden": true
+  },
   "timezone": "browser",
   "title": "PQC Fleet Posture",
   "uid": "pqc-posture-001",
