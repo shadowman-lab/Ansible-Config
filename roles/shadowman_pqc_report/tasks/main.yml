@@ -34,3 +34,39 @@
   when: shadowman_pqc_report_windows_reports | length > 0
   vars:
     _pqc_all_reports: "{{ shadowman_pqc_report_windows_reports }}"
+
+- name: Collect per-host PQC summary rows for the fleet JSON export
+  ansible.builtin.set_fact:
+    shadowman_pqc_report_summaries: >-
+      {{ shadowman_pqc_report_summaries | default([]) +
+         [ hostvars[item].pqc_normalized.summary
+           | combine({'host': item,
+                      'platform': hostvars[item].pqc_crypto_report.platform | default('rhel'),
+                      'collected_at': hostvars[item].pqc_normalized.scan_metadata.timestamp}) ] }}
+  loop: "{{ ansible_play_hosts }}"
+  when: hostvars[item].pqc_normalized is defined
+  run_once: true
+
+- name: Collect fleet-wide PQC findings for the JSON export
+  ansible.builtin.set_fact:
+    shadowman_pqc_report_findings: >-
+      {{ ansible_play_hosts | map('extract', hostvars)
+         | selectattr('pqc_normalized', 'defined')
+         | map(attribute='pqc_normalized')
+         | map(attribute='findings')
+         | sum(start=[]) }}
+  run_once: true
+
+- name: Write fleet-wide PQC JSON report
+  ansible.builtin.copy:
+    content: >-
+      {{ {
+           'generated_at': now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ'),
+           'summaries': shadowman_pqc_report_summaries | default([]),
+           'findings': shadowman_pqc_report_findings | default([]),
+         } | to_nice_json }}
+    dest: "{{ shadowman_pqc_report_json_dest }}"
+    mode: "{{ shadowman_pqc_report_mode }}"
+  delegate_to: "{{ shadowman_pqc_report_dest_host }}"
+  run_once: true
+  when: (shadowman_pqc_report_summaries | default([]) | length) > 0

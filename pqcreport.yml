@@ -11,6 +11,13 @@
     - role: pqc.ansible.crypto_posture_snapshot_windows
       when: ansible_os_family == "Windows"
 
+  tasks:
+    - name: Normalize PQC posture into CFF findings
+      pqc.ansible.normalize_pqc:
+        crypto_report: "{{ pqc_crypto_report }}"
+      register: pqc_normalized
+      when: pqc_crypto_report is defined
+
 - name: Render fleet-wide PQC posture report
   hosts: all
   run_once: true
