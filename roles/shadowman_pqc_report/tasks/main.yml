@@ -88,6 +88,29 @@
          | sum(start=[]) }}
   run_once: true
 
+- name: Collect fleet-wide PQC remediation plan entries for the JSON export
+  ansible.builtin.set_fact:
+    shadowman_pqc_report_remediation_plan: >-
+      {{ ansible_play_hosts | map('extract', hostvars)
+         | selectattr('pqc_remediation_plan', 'defined')
+         | map(attribute='pqc_remediation_plan')
+         | map(attribute='remediation_plan')
+         | sum(start=[]) }}
+  run_once: true
+
+- name: Write fleet-wide PQC remediation plan JSON
+  ansible.builtin.copy:
+    content: >-
+      {{ {
+           'generated_at': now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ'),
+           'remediation_plan': shadowman_pqc_report_remediation_plan | default([]),
+         } | to_nice_json }}
+    dest: "{{ shadowman_pqc_report_plan_json_dest }}"
+    mode: "{{ shadowman_pqc_report_mode }}"
+  delegate_to: "{{ shadowman_pqc_report_dest_host }}"
+  run_once: true
+  when: (shadowman_pqc_report_remediation_plan | default([]) | length) > 0
+
 - name: Write fleet-wide PQC JSON report
   ansible.builtin.copy:
     content: >-

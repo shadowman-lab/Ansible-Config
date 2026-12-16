@@ -9,3 +9,5 @@ shadowman_pqc_report_rhel_dest: /var/www/html/pqc_rhel_fleet_report.html
 shadowman_pqc_report_windows_dest: /var/www/html/pqc_windows_fleet_report.html
 
 shadowman_pqc_report_json_dest: /var/www/html/pqc_fleet_report.json
+
+shadowman_pqc_report_plan_json_dest: /var/www/html/pqc_remediation_plan.json

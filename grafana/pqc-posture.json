@@ -459,7 +459,7 @@
           }
         }
       ],
-      "title": "Compliance ≥80%",
+      "title": "Compliance \u226580%",
       "type": "stat"
     },
     {
@@ -588,7 +588,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_PQC-INFINITY}"
       },
-      "description": "Per-host PQC overview from the latest run — mirrors the HTML report's Host Overview table. CBOM Components is the component count from generate_cbom (RHEL only — always 0 for Windows hosts, which have no CBOM support).",
+      "description": "Per-host PQC overview from the latest run \u2014 mirrors the HTML report's Host Overview table. CBOM Components is the component count from generate_cbom (RHEL only \u2014 always 0 for Windows hosts, which have no CBOM support).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1076,6 +1076,197 @@
       ],
       "title": "Failed Findings",
       "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_PQC-INFINITY}"
+      },
+      "description": "Pending PQC remediation actions from the latest ingest_cbom evaluation",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "mappings": [
+            {
+              "options": {
+                "false": {
+                  "color": "orange",
+                  "index": 1
+                },
+                "true": {
+                  "color": "green",
+                  "index": 0
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disruption"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "high": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "low": {
+                        "color": "green",
+                        "index": 2
+                      },
+                      "medium": {
+                        "color": "yellow",
+                        "index": 1
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Automation"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "ansible": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "manual": {
+                        "color": "orange",
+                        "index": 1
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "id": 8,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Disruption"
+          }
+        ]
+      },
+      "pluginVersion": "12.4.1",
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "role",
+              "text": "Role",
+              "type": "string"
+            },
+            {
+              "selector": "automation",
+              "text": "Automation",
+              "type": "string"
+            },
+            {
+              "selector": "available",
+              "text": "Available",
+              "type": "string"
+            },
+            {
+              "selector": "disruption",
+              "text": "Disruption",
+              "type": "string"
+            },
+            {
+              "selector": "hosts",
+              "text": "Hosts",
+              "type": "string"
+            },
+            {
+              "selector": "rule_ids",
+              "text": "Rule IDs",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_PQC-INFINITY}"
+          },
+          "filters": [],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "remediation_plan",
+          "source": "url",
+          "type": "json",
+          "url": "${pqc_plan_url}",
+          "url_options": {
+            "data": "",
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Remediation Plan",
+      "type": "table"
     }
   ],
   "preload": false,
@@ -1105,6 +1296,25 @@
           }
         ],
         "query": "http://report.shadowman.dev/pqc_fleet_report.json",
+        "skipUrlSync": false,
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "text": "http://report.shadowman.dev/pqc_remediation_plan.json",
+          "value": "http://report.shadowman.dev/pqc_remediation_plan.json"
+        },
+        "hide": 0,
+        "label": "PQC remediation plan URL",
+        "name": "pqc_plan_url",
+        "options": [
+          {
+            "selected": true,
+            "text": "http://report.shadowman.dev/pqc_remediation_plan.json",
+            "value": "http://report.shadowman.dev/pqc_remediation_plan.json"
+          }
+        ],
+        "query": "http://report.shadowman.dev/pqc_remediation_plan.json",
         "skipUrlSync": false,
         "type": "textbox"
       }

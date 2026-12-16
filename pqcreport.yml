@@ -44,6 +44,14 @@
              else (shadowman_pqc_cbom_windows_result | default({})) }}
       when: pqc_crypto_report is defined
 
+    - name: Evaluate CBOM and build PQC remediation plan
+      pqc.ansible.ingest_cbom:
+        cbom: "{{ pqc_cbom.cbom }}"
+      register: pqc_remediation_plan
+      when: (pqc_cbom | default({})).cbom is defined
+      delegate_to: localhost
+      become: false
+
     - name: Compute PQC host overview fields for reporting
       ansible.builtin.set_fact:
         pqc_overview: >-
