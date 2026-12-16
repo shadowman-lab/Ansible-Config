@@ -11,6 +11,9 @@
     - role: pqc.ansible.crypto_posture_snapshot_windows
       when: ansible_os_family == "Windows"
 
+    - role: shadowman_pqc_cbom_windows
+      when: ansible_os_family == "Windows"
+
   tasks:
     - name: Normalize PQC posture into CFF findings
       pqc.ansible.normalize_pqc:
@@ -23,10 +26,23 @@
     - name: Generate CBOM for PQC crypto assets
       pqc.ansible.generate_cbom:
         crypto_report: "{{ pqc_crypto_report }}"
-      register: pqc_cbom
+      register: pqc_cbom_rhel
       when: pqc_crypto_report is defined and ansible_os_family == "RedHat"
       delegate_to: localhost
       become: false
+
+    # register (unlike set_fact) rewrites its target even when the task is
+    # skipped, with a {skipped: true} placeholder -- so the RHEL and Windows
+    # CBOM tasks above can't both register directly to pqc_cbom, or whichever
+    # one runs second would clobber the other platform's real result with
+    # its own skip placeholder. Selecting here, once, after both have run
+    # (regardless of which was skipped) avoids that.
+    - name: Select the platform-appropriate CBOM result
+      ansible.builtin.set_fact:
+        pqc_cbom: >-
+          {{ pqc_cbom_rhel if ansible_os_family == 'RedHat'
+             else (shadowman_pqc_cbom_windows_result | default({})) }}
+      when: pqc_crypto_report is defined
 
     - name: Compute PQC host overview fields for reporting
       ansible.builtin.set_fact:

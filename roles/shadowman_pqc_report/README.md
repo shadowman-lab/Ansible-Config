@@ -28,9 +28,13 @@ Requirements
   - `pqc_normalized` — result of `pqc.ansible.normalize_pqc` against
     `pqc_crypto_report` (run with `delegate_to: localhost`, since it's a
     Python-only module that can't execute against Windows/WinRM targets)
-  - `pqc_cbom` — result of `pqc.ansible.generate_cbom` against
-    `pqc_crypto_report`, RHEL hosts only (the module only understands the
-    RHEL-shaped report; also needs `delegate_to: localhost`)
+  - `pqc_cbom` — result of `pqc.ansible.generate_cbom` (RHEL hosts) or the
+    `shadowman_pqc_cbom_windows` role (Windows hosts, which bundles its own
+    `generate_cbom_windows` module since `pqc.ansible.generate_cbom` only
+    understands the RHEL-shaped report) against `pqc_crypto_report`,
+    registered to the same `pqc_cbom` variable name so either source flows
+    into `pqc_overview.cbom_components` below (also needs
+    `delegate_to: localhost`, since both are Python-only modules)
   - `pqc_overview` — a hand-built dict mirroring the HTML report's Host
     Overview row (OS/OpenSSL version, crypto-policy or build, PQC-ready flag,
     SSH key/cert/TLS-service vulnerable-vs-total counts, OpenSSH status,
@@ -133,8 +137,9 @@ It has the shape:
 Windows-specific (the other platform's row just carries the not-applicable
 default — `""`/`0`/`false`); `certificates` mixes RHEL (`path`) and Windows
 (`subject`) rows in one array, distinguished by whichever field is populated.
-`cbom_components` is always `0` for Windows hosts — `generate_cbom` only
-understands the RHEL-shaped report.
+`cbom_components` is populated for both platforms — RHEL hosts via
+`pqc.ansible.generate_cbom`, Windows hosts via
+`shadowman.reports.generate_cbom_windows` (see `Ansible-Config/pqcreport.yml`).
 
 To chart it in Grafana (e.g. `grafprom.shadowman.dev`), install the
 **Infinity** datasource plugin (`yesoreyeram-infinity-datasource`), point it
