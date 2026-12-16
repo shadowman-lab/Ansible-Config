@@ -1,0 +1,73 @@
+---
+# PQC Compliance: dry-run remediation
+#
+# Re-runs PQC discovery fresh (same crypto_posture_snapshot/generate_cbom/
+# ingest_cbom pipeline as pqcreport.yml) and feeds the resulting remediation
+# plan to pqc.ansible.remediate_from_plan with every mapped role's own
+# dry-run switch forced on, so automatable fixes (remediate_sshd,
+# remediate_nginx_tls, remediate_crypto_policy) are assessed and reported,
+# never applied. Manual-only findings (upgrade_openssl, install_pqrpm,
+# reissue_certificate_pqc, generate_pqc_ssh_hostkeys, configure_tls13) are
+# always report-only regardless of dry-run.
+#
+# Do NOT run this with `--check`: the discovery role shells out to openssl,
+# ssh-keygen, ss, etc. without check_mode support, so Ansible would skip
+# those read-only commands under --check and the plan would come back empty.
+# The dry-run vars below are what actually keep this playbook non-destructive.
+#
+# Run with: ansible-navigator run pqcremediate_dryrun.yml
+# To really apply a role's fixes later, override its dry-run var, e.g.:
+#   -e remediate_sshd_dry_run=false
+
+- name: PQC discovery for remediation dry run
+  hosts: all
+
+  roles:
+    - role: pqc.ansible.crypto_posture_snapshot
+      when: ansible_os_family == "RedHat"
+
+  tasks:
+    - name: Generate CBOM for PQC crypto assets
+      pqc.ansible.generate_cbom:
+        crypto_report: "{{ pqc_crypto_report }}"
+      register: pqc_cbom
+      when: pqc_crypto_report is defined and ansible_os_family == "RedHat"
+      delegate_to: localhost
+      become: false
+
+    - name: Evaluate CBOM and build the PQC remediation plan
+      pqc.ansible.ingest_cbom:
+        cbom: "{{ pqc_cbom.cbom }}"
+      register: pqc_remediation_plan
+      when: (pqc_cbom | default({})).cbom is defined
+      delegate_to: localhost
+      become: false
+
+- name: Dry run the PQC remediation plan
+  hosts: all
+  become: true
+
+  vars:
+    remediate_sshd_dry_run: true
+    remediate_nginx_dry_run: true
+    remediate_crypto_dry_run: true
+
+  tasks:
+    - name: Collect this host's remediation plan entries
+      ansible.builtin.set_fact:
+        remediate_from_plan_plan: "{{ pqc_remediation_plan.remediation_plan | default([]) }}"
+      when: pqc_remediation_plan is defined
+
+    - name: Dry-run the mapped remediation roles for this host
+      ansible.builtin.include_role:
+        name: pqc.ansible.remediate_from_plan
+      when: remediate_from_plan_plan | default([]) | length > 0
+
+    - name: Summarize the dry run
+      ansible.builtin.debug:
+        msg: |
+          === PQC remediation dry run: {{ inventory_hostname }} ===
+          SSH:          {{ pqc_remediation_sshd.state | default('not applicable') }}
+          nginx TLS:    {{ pqc_remediation_nginx.state | default('not applicable') }}
+          Crypto policy: {{ pqc_remediation_crypto.state | default('not applicable') }}
+      when: remediate_from_plan_plan | default([]) | length > 0
