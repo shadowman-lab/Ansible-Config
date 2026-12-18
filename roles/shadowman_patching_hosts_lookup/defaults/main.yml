@@ -1,0 +1,5 @@
+---
+patching_group: Both
+shadowman_patching_hosts_lookup_inventory_name: Shadowman Production
+shadowman_patching_hosts_lookup_windows_group: tag_Windows
+shadowman_patching_hosts_lookup_rhel_group: tag_RHEL

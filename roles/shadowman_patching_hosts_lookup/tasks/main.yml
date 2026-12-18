@@ -1,0 +1,39 @@
+---
+- name: Get Windows hosts from the inventory
+  ansible.builtin.set_fact:
+    shadowman_patching_hosts_lookup_windows_hosts: >-
+      {{ query('ansible.controller.controller_api', 'hosts',
+         query_params=shadowman_patching_hosts_lookup_windows_query, return_all=True) }}
+  vars:
+    shadowman_patching_hosts_lookup_windows_query:
+      inventory__name: "{{ shadowman_patching_hosts_lookup_inventory_name }}"
+      groups__name: "{{ shadowman_patching_hosts_lookup_windows_group }}"
+  run_once: true
+  when: patching_group in ['Both', 'Windows']
+
+- name: Get RHEL hosts from the inventory
+  ansible.builtin.set_fact:
+    shadowman_patching_hosts_lookup_rhel_hosts: >-
+      {{ query('ansible.controller.controller_api', 'hosts',
+         query_params=shadowman_patching_hosts_lookup_rhel_query, return_all=True) }}
+  vars:
+    shadowman_patching_hosts_lookup_rhel_query:
+      inventory__name: "{{ shadowman_patching_hosts_lookup_inventory_name }}"
+      groups__name: "{{ shadowman_patching_hosts_lookup_rhel_group }}"
+  run_once: true
+  when: patching_group in ['Both', 'RHEL']
+
+- name: Build the list of patching target hostnames
+  ansible.builtin.set_fact:
+    shadowman_patching_hosts_lookup_target_hosts: >-
+      {{
+        (shadowman_patching_hosts_lookup_windows_hosts | default([]) | map(attribute='name') | list)
+        + (shadowman_patching_hosts_lookup_rhel_hosts | default([]) | map(attribute='name') | list)
+      }}
+  run_once: true
+
+- name: Return the patching target hosts
+  ansible.builtin.set_stats:
+    data:
+      patching_target_hosts: "{{ shadowman_patching_hosts_lookup_target_hosts }}"
+  run_once: true

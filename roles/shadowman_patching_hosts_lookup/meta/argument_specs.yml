@@ -1,0 +1,39 @@
+---
+argument_specs:
+  main:
+    short_description: Pull patching target hosts from an AAP inventory by OS group.
+    description:
+      - Queries the Automation Platform Controller API for hosts in the
+        C(shadowman_patching_hosts_lookup_inventory_name) inventory, filtered by OS group
+        based on the value of C(patching_group).
+      - Returns the matching hostnames via C(set_stats) as the C(patching_target_hosts)
+        array so they can be consumed by downstream workflow nodes or playbooks.
+    options:
+      patching_group:
+        type: str
+        default: Both
+        choices:
+          - Both
+          - Windows
+          - RHEL
+        description:
+          - Which set of hosts to pull from the inventory.
+          - C(Both) returns hosts from C(shadowman_patching_hosts_lookup_windows_group) and
+            C(shadowman_patching_hosts_lookup_rhel_group).
+          - C(Windows) returns hosts from C(shadowman_patching_hosts_lookup_windows_group) only.
+          - C(RHEL) returns hosts from C(shadowman_patching_hosts_lookup_rhel_group) only.
+      shadowman_patching_hosts_lookup_inventory_name:
+        type: str
+        default: Shadowman Production
+        description:
+          - Name of the AAP inventory to query.
+      shadowman_patching_hosts_lookup_windows_group:
+        type: str
+        default: tag_Windows
+        description:
+          - Name of the inventory group containing Windows hosts.
+      shadowman_patching_hosts_lookup_rhel_group:
+        type: str
+        default: tag_RHEL
+        description:
+          - Name of the inventory group containing RHEL hosts.
