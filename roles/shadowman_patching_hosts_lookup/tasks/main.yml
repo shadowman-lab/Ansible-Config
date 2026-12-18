@@ -25,11 +25,22 @@
 
 - name: Build the list of patching target hostnames
   ansible.builtin.set_fact:
-    shadowman_patching_hosts_lookup_target_hosts: >-
+    shadowman_patching_hosts_lookup_target_host_names: >-
       {{
         (shadowman_patching_hosts_lookup_windows_hosts | default([]) | map(attribute='name') | list)
         + (shadowman_patching_hosts_lookup_rhel_hosts | default([]) | map(attribute='name') | list)
       }}
+  run_once: true
+
+- name: Seed the patching target hosts with the "all" option
+  ansible.builtin.set_fact:
+    shadowman_patching_hosts_lookup_target_hosts: "{{ [{'name': 'all'}] }}"
+  run_once: true
+
+- name: Build the list of patching target hosts as name objects
+  ansible.builtin.set_fact:
+    shadowman_patching_hosts_lookup_target_hosts: "{{ shadowman_patching_hosts_lookup_target_hosts + [{'name': item}] }}"
+  loop: "{{ shadowman_patching_hosts_lookup_target_host_names }}"
   run_once: true
 
 - name: Return the patching target hosts
