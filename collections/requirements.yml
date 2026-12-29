@@ -1,8 +1,2 @@
 collections:
-  - name: https://github.com/ansible-collections/community.general
-    type: git
-    version: 14.1.0
-
-  - name: https://github.com/ansible-collections/community.library_inventory_filtering
-    type: git
-    version: 1.1.5
+  - name: shadowman.reports
