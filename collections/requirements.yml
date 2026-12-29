@@ -1,2 +1,3 @@
 collections:
-  - name: shadowman.reports
+  - name: https://github.com/ansible-collections/community.general
+    type: git
